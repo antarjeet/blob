@@ -1,0 +1,2196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rectangle path — colour-coded corners</title>
+    <style>
+      :root {
+        --ink: #1c1a17;
+        --muted: #6b635a;
+        --line: #e3ddd4;
+        --paper: #faf8f5;
+        --card: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px 24px 72px;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.55 ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 21px;
+        margin: 0 0 4px;
+        letter-spacing: -0.01em;
+      }
+      .lede {
+        margin: 0 0 26px;
+        color: var(--muted);
+        max-width: 70ch;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(300px, 1.05fr) minmax(360px, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+      }
+      h2 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+        margin: 0 0 12px;
+        font-weight: 600;
+      }
+      svg.stage {
+        width: 100%;
+        height: auto;
+        display: block;
+        touch-action: none;
+        user-select: none;
+      }
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+        align-items: center;
+      }
+      button,
+      label.tgl {
+        font: inherit;
+        font-size: 13px;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        padding: 6px 11px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:hover,
+      label.tgl:hover {
+        background: #f4f0e9;
+      }
+      button.on {
+        background: #f1e7d3;
+        border-color: #c9b489;
+        font-weight: 600;
+      }
+      .orient {
+        display: flex;
+        gap: 0;
+        margin-left: 2px;
+      }
+      .orient button {
+        border-radius: 0;
+      }
+      .orient button:first-child {
+        border-radius: 8px 0 0 8px;
+      }
+      .orient button:last-child {
+        border-radius: 0 8px 8px 0;
+        border-left-width: 0;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      label.tgl:focus-within {
+        outline: 2px solid #8a6a1f;
+        outline-offset: 1px;
+      }
+      label.tgl input {
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+      .block {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+      }
+      .sliders {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 10px 12px;
+        align-items: center;
+      }
+      .sliders label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .sliders output {
+        font:
+          12px/1 ui-monospace,
+          monospace;
+        color: var(--ink);
+        min-width: 56px;
+        text-align: right;
+      }
+      .sliders input[type="range"] {
+        width: 100%;
+        accent-color: #8a6a1f;
+      }
+      .corners {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        max-width: 300px;
+        margin-top: 12px;
+      }
+      .corners .cn {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .corners .swatch {
+        width: 12px;
+        height: 12px;
+        border-radius: 4px;
+        flex: 0 0 12px;
+      }
+      .corners input {
+        width: 100%;
+        min-width: 0;
+        font:
+          13px/1.4 ui-monospace,
+          monospace;
+        padding: 5px 7px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fdfcfa;
+        color: var(--ink);
+      }
+      .corners input:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .sizes {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .sizes input {
+        width: 76px;
+        font:
+          13px/1.4 ui-monospace,
+          monospace;
+        padding: 5px 7px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fdfcfa;
+        color: var(--ink);
+      }
+      .rows {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .rw {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 5px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+      }
+      .rw:hover,
+      .rw.on {
+        background: #f8f4ed;
+        border-color: var(--line);
+      }
+      .rw.edge input.num {
+        background: #fbfaf8;
+      }
+      .badge {
+        width: 26px;
+        height: 26px;
+        flex: 0 0 26px;
+        border-radius: 7px;
+        color: #fff;
+        font:
+          700 11px ui-monospace,
+          monospace;
+        display: grid;
+        place-items: center;
+      }
+      .cmd {
+        width: 12px;
+        flex: 0 0 12px;
+        color: var(--muted);
+        font:
+          600 12px ui-monospace,
+          monospace;
+      }
+      .tag {
+        width: 96px;
+        flex: 0 0 96px;
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .rw input.num {
+        flex: 1 1 auto;
+        min-width: 0;
+        font:
+          13px/1.4 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        padding: 6px 8px;
+        border: 1px solid var(--line);
+        border-left-width: 5px;
+        border-radius: 6px;
+        background: #fdfcfa;
+        color: var(--ink);
+      }
+      .rw input.num:focus {
+        outline: none;
+        background: #fff;
+        box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
+      }
+      .rw input.num.bad {
+        background: #fff4f2;
+        border-color: #d99b8c;
+        border-left-color: #d99b8c;
+      }
+      .cap {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0 0 10px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 200px;
+        font:
+          12px/1.5 ui-monospace,
+          Menlo,
+          monospace;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+        background: #fdfcfa;
+        color: var(--ink);
+        resize: vertical;
+      }
+      .out {
+        margin-top: 28px;
+      }
+      .status {
+        font-size: 13px;
+        color: var(--muted);
+        margin-left: auto;
+        align-self: center;
+      }
+      #fillLayer {
+        cursor: grab;
+      }
+      #fillLayer:active {
+        cursor: grabbing;
+      }
+      .panel.dropping {
+        border-color: #8a6a1f;
+        background: #fbf7ee;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #segLayer path {
+          transition:
+            stroke-width 0.12s ease,
+            opacity 0.12s ease;
+        }
+      }
+      .numsm {
+        width: 76px;
+        font:
+          13px/1.4 ui-monospace,
+          monospace;
+        padding: 5px 7px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fdfcfa;
+        color: var(--ink);
+      }
+      button:disabled,
+      label.tgl input:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      button:disabled:hover {
+        background: #fff;
+      }
+      #playPreview.on {
+        background: #f1e7d3;
+        border-color: #c9b489;
+        font-weight: 600;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0;
+      }
+      .msg {
+        font-size: 12px;
+        color: #a3453a;
+        margin: 6px 0 0;
+      }
+      .msg:empty {
+        display: none;
+      }
+      .presetRow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 6px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+      }
+      .presetRow:hover {
+        background: #f8f4ed;
+        border-color: var(--line);
+      }
+      .presetRow .pname {
+        flex: 1 1 auto;
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .presetRow .ptag {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .presetRow button {
+        padding: 4px 9px;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Rectangle path — colour-coded corners</h1>
+      <p class="lede">
+        The four sides are straight <code>L</code> lines and stay that way. Each
+        corner is its own cubic curve with its own colour, its own radius, and
+        its own draggable handles. Coordinates are in
+        <code>objectBoundingBox</code> units, so the shape stretches to whatever
+        size the container is.
+      </p>
+
+      <div class="layout">
+        <div class="panel" id="shapePanel">
+          <h2>Shape — drop an image anywhere here</h2>
+          <svg
+            class="stage"
+            id="stage"
+            viewBox="0 0 100 100"
+            aria-label="Editable rectangle outline"
+          >
+            <defs>
+              <clipPath id="liveClip" clipPathUnits="userSpaceOnUse">
+                <path id="clipPathEl" d="" />
+              </clipPath>
+              <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#c8a24a" />
+                <stop offset=".55" stop-color="#8a6a1f" />
+                <stop offset="1" stop-color="#3d2f10" />
+              </linearGradient>
+              <pattern id="grid" patternUnits="userSpaceOnUse">
+                <path
+                  id="gridCell"
+                  fill="none"
+                  stroke="#e6e0d7"
+                  stroke-width="2"
+                />
+              </pattern>
+            </defs>
+            <rect id="gridRect" fill="url(#grid)" />
+            <rect
+              id="frame"
+              fill="none"
+              stroke="#d8d1c6"
+              stroke-width="2"
+              stroke-dasharray="9 9"
+            />
+            <g id="fillLayer" clip-path="url(#liveClip)">
+              <rect id="fillRect" fill="url(#gold)" />
+              <image
+                id="photo"
+                preserveAspectRatio="xMidYMid slice"
+                href="rsz_image-312x.png"
+              />
+            </g>
+            <g id="segLayer" fill="none" stroke-linecap="round"></g>
+            <g id="handleLayer"></g>
+            <g id="cropLayer"></g>
+          </svg>
+
+          <div class="toolbar">
+            <label class="tgl"
+              ><input type="checkbox" id="tHandles" checked />Dots</label
+            >
+            <label class="tgl"
+              ><input type="checkbox" id="tPhoto" checked />Image</label
+            >
+            <label class="tgl"
+              ><input type="checkbox" id="tGrid" checked />Grid</label
+            >
+            <label class="tgl"
+              ><input type="checkbox" id="tCropBox" checked />Crop
+              handles</label
+            >
+            <label class="tgl"
+              ><input type="checkbox" id="tLink" checked />Keep start &amp; end
+              joined</label
+            >
+            <label class="tgl"
+              ><input type="checkbox" id="tSnap" />Snap to 1%</label
+            >
+            <label class="tgl"
+              ><input
+                type="file"
+                id="pick"
+                accept="image/*"
+                style="display: none"
+              />Choose image…</label
+            >
+            <button id="undoBtn" type="button" title="Undo (Ctrl+Z)">
+              Undo
+            </button>
+            <button id="redoBtn" type="button" title="Redo (Ctrl+Shift+Z)">
+              Redo
+            </button>
+            <label class="tgl"
+              ><input type="checkbox" id="tAnimate" />Animate</label
+            >
+          </div>
+
+          <div class="toolbar" style="margin-top: 10px">
+            <span class="hint">Shape</span>
+            <span class="orient">
+              <button id="modeRect" type="button" class="on">
+                Rectangle
+              </button>
+              <button id="modeBlob" type="button">Blob</button>
+            </span>
+            <span class="hint" id="animLockMsg" style="display: none"
+              >Locked while animating</span
+            >
+          </div>
+
+          <div class="block" id="animateBlock" style="display: none">
+            <div class="toolbar" style="margin-top: 0">
+              <span class="hint">Editing state</span>
+              <span class="orient">
+                <button id="stateA" type="button" class="on">A</button>
+                <button id="stateB" type="button">B</button>
+              </span>
+              <button id="playPreview" type="button">Play preview</button>
+            </div>
+            <p class="cap" style="margin: 10px 0 0">
+              Edit state A and state B independently, then export a morph
+              between them. Shape mode and point count stay locked while
+              animating so both states keep matching path commands.
+            </p>
+          </div>
+
+          <div class="sizes">
+            <span>Box</span>
+            <input
+              id="inW"
+              type="number"
+              min="1"
+              step="1"
+              value="1200"
+              aria-label="Box width"
+            />
+            <span>×</span>
+            <input
+              id="inH"
+              type="number"
+              min="1"
+              step="1"
+              value="800"
+              aria-label="Box height"
+            />
+            <button id="swap" type="button">Swap</button>
+            <button id="square" type="button">Make square</button>
+            <span class="orient">
+              <button id="orLand" type="button" title="Long side across">
+                Horizontal
+              </button>
+              <button id="orPort" type="button" title="Long side down">
+                Vertical
+              </button>
+            </span>
+          </div>
+
+          <div class="block">
+            <div class="sliders">
+              <label for="zoom">Image zoom</label>
+              <input
+                id="zoom"
+                type="range"
+                min="1"
+                max="5"
+                step="0.01"
+                value="1"
+              />
+              <output id="zoomOut">1.00×</output>
+
+              <label for="offX">Image across</label>
+              <input
+                id="offX"
+                type="range"
+                min="0"
+                max="1"
+                step="0.001"
+                value="0.5"
+              />
+              <output id="offXOut">50%</output>
+
+              <label for="offY">Image down</label>
+              <input
+                id="offY"
+                type="range"
+                min="0"
+                max="1"
+                step="0.001"
+                value="0.5"
+              />
+              <output id="offYOut">50%</output>
+            </div>
+            <div class="toolbar">
+              <button id="cropReset" type="button">Centre image</button>
+              <button id="fitBox" type="button">Box = image size</button>
+              <span class="status" id="cropInfo" aria-live="polite"></span>
+            </div>
+            <p class="cap" style="margin: 10px 0 0">
+              Drag the picture itself to move the crop. Zoom <code>1×</code>
+              fills the box with as much of the picture as fits; above that you
+              are cropping in.
+            </p>
+          </div>
+
+          <div class="block" id="rectBlock">
+            <div class="sliders">
+              <label for="rad">Corner radius</label>
+              <input
+                id="rad"
+                type="range"
+                min="0"
+                max="400"
+                step="1"
+                value="72"
+              />
+              <output id="radOut">72 px</output>
+
+              <label for="ten">Corner roundness</label>
+              <input
+                id="ten"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.55"
+              />
+              <output id="tenOut">0.55</output>
+            </div>
+
+            <div class="toolbar" style="margin-top: 12px">
+              <label class="tgl"
+                ><input type="checkbox" id="tSame" checked />All four corners
+                the same</label
+              >
+              <span class="orient" style="margin-left: auto">
+                <button id="unitPx" type="button" class="on">px</button>
+                <button id="unitPct" type="button">%</button>
+              </span>
+            </div>
+
+            <div class="corners" id="cornerBoxes"></div>
+
+            <p class="cap" style="margin: 10px 0 0">
+              Roundness <code>0.55</code> is a true circular arc; lower is a
+              tighter, squircle-like corner and <code>0</code> gives a flat
+              chamfer.
+            </p>
+          </div>
+
+          <div class="block" id="blobBlock" style="display: none">
+            <div class="sliders">
+              <label for="bCount">Points</label>
+              <input
+                id="bCount"
+                type="range"
+                min="3"
+                max="16"
+                step="1"
+                value="8"
+              />
+              <output id="bCountOut">8</output>
+
+              <label for="bIrregular">Irregularity</label>
+              <input
+                id="bIrregular"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.35"
+              />
+              <output id="bIrregularOut">0.35</output>
+
+              <label for="bSmooth">Smoothness</label>
+              <input
+                id="bSmooth"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.55"
+              />
+              <output id="bSmoothOut">0.55</output>
+            </div>
+            <div class="toolbar" style="margin-top: 12px">
+              <label for="bSeed" class="hint">Seed</label>
+              <input
+                id="bSeed"
+                class="numsm"
+                type="number"
+                min="1"
+                step="1"
+                value="1"
+                aria-label="Random seed"
+              />
+              <button id="bRandomize" type="button">Randomize</button>
+            </div>
+            <p class="cap" style="margin: 10px 0 0">
+              Points are spaced evenly around the box and pushed in or out by
+              the irregularity amount; smoothness controls how round vs.
+              pointy the curve through them is. The same seed always gives
+              the same blob.
+            </p>
+          </div>
+
+          <div class="toolbar">
+            <button id="regen" type="button">Generate rectangle</button>
+            <button id="reset" type="button">Reset to last generated</button>
+          </div>
+
+          <div class="block" id="presetsBlock">
+            <h2 style="margin-bottom: 8px">Presets</h2>
+            <div class="toolbar" style="margin-top: 0">
+              <input
+                id="presetName"
+                class="numsm"
+                style="width: 160px"
+                type="text"
+                placeholder="Preset name"
+                aria-label="Preset name"
+              />
+              <button id="presetSave" type="button">Save preset</button>
+            </div>
+            <p class="msg" id="presetMsg" aria-live="polite"></p>
+            <div class="rows" id="presetList" style="margin-top: 8px"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Path commands</h2>
+          <p class="cap">
+            Corner rows are coloured to match the corner on the shape; the four
+            side rows are grey because they are straight lines. Corner rows take
+            <code>x,y</code> pairs — two control points then the end point. Side
+            rows take one end point.
+          </p>
+          <div class="rows" id="rows"></div>
+        </div>
+      </div>
+
+      <div class="panel out">
+        <h2>Paste this into your page</h2>
+        <textarea id="output" readonly spellcheck="false"></textarea>
+        <div class="toolbar">
+          <button id="copyPath" type="button">Copy path data</button>
+          <button id="copyAll" type="button">Copy whole clipPath</button>
+          <button id="copyCss" type="button">Copy CSS</button>
+          <button id="copyReact" type="button">Copy React</button>
+          <button id="copyAnimCss" type="button" style="display: none">
+            Copy animation CSS
+          </button>
+          <button id="copyAnimJs" type="button" style="display: none">
+            Copy animation JS
+          </button>
+          <span class="status" id="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* rectangle mode: 8 segments, alternating side, corner, side, corner, …
+   blob mode: N segments, all curves, N settable by the user */
+      const RECT_NAMES = [
+        "start point",
+        "top side",
+        "top-right",
+        "right side",
+        "bottom-right",
+        "bottom side",
+        "bottom-left",
+        "left side",
+        "top-left",
+      ];
+      const CORNER_SEG = {
+        tl: 7,
+        tr: 1,
+        br: 3,
+        bl: 5,
+      }; /* which segment draws which corner */
+      const CORNER_KEYS = ["tl", "tr", "br", "bl"];
+      const CORNER_LABEL = {
+        tl: "Top-left",
+        tr: "Top-right",
+        br: "Bottom-right",
+        bl: "Bottom-left",
+      };
+      const CORNER_HUE = { tr: 15, br: 105, bl: 195, tl: 285 };
+      const isCornerRect = (i) => i % 2 === 1;
+
+      let mode = "rect"; /* 'rect' | 'blob' */
+      let N = 8;
+      let W = 1200,
+        H = 800;
+      let originX = 0,
+        originY = 0; /* px offset of the box's top-left, moved by crop-handle drags */
+      let radii = { tl: 72, tr: 72, br: 72, bl: 72 };
+      let tension = 0.55;
+      let blob = { count: 8, irregular: 0.35, smooth: 0.55, seed: 1 };
+      let radUnit = "px"; /* 'px' | 'pct' — display only, rect radius */
+      let start = { x: 0, y: 0 },
+        segs = [],
+        saved = null,
+        active = -2,
+        selected = null; /* {i, role} — keyboard-nudge target */
+
+      let animateOn = false,
+        animEditing = "A",
+        animStates = { A: null, B: null };
+      let playing = false,
+        playRAF = null;
+
+      const $ = (id) => document.getElementById(id);
+      const stage = $("stage"),
+        segLayer = $("segLayer"),
+        handleLayer = $("handleLayer"),
+        cropLayer = $("cropLayer");
+      const clipPathEl = $("clipPathEl"),
+        rowsEl = $("rows"),
+        output = $("output"),
+        statusEl = $("status");
+      let inputs = [],
+        rowEls = [],
+        radInputs = {};
+
+      const segColor = (i) => {
+        if (mode === "rect") {
+          return isCornerRect(i)
+            ? `hsl(${CORNER_HUE[CORNER_KEYS.find((k) => CORNER_SEG[k] === i)]} 68% 45%)`
+            : "#a49a8e";
+        }
+        return `hsl(${Math.round((i * 360) / N)} 68% 45%)`;
+      };
+      const cornerColor = (k) => `hsl(${CORNER_HUE[k]} 68% 45%)`;
+      const f = (n) => (Math.round(n * 1000) / 1000).toFixed(3);
+      const nums = (s) =>
+        s
+          .trim()
+          .split(/[\s,]+/)
+          .filter(Boolean)
+          .map(Number);
+      const clone = (o) => ({ x: o.x, y: o.y });
+      const cloneSeg = (s) =>
+        s.type === "C"
+          ? { type: "C", c1: clone(s.c1), c2: clone(s.c2), p: clone(s.p) }
+          : { type: "L", p: clone(s.p) };
+      function limPx() {
+        return Math.round(Math.min(W, H) / 2) || 1;
+      }
+
+      /* ---------- generate ---------- */
+      function buildRect(r, tension) {
+        /* per-corner radius in px -> unit radii on each axis, then clamp so neighbours cannot overlap */
+        const R = {};
+        for (const k of CORNER_KEYS)
+          R[k] = { x: Math.min(r[k] / W, 1), y: Math.min(r[k] / H, 1) };
+        const pair = (a, b, axis) => {
+          const sum = R[a][axis] + R[b][axis];
+          if (sum > 1) {
+            R[a][axis] /= sum;
+            R[b][axis] /= sum;
+          }
+        };
+        pair("tl", "tr", "x");
+        pair("bl", "br", "x"); /* top and bottom sides */
+        pair("tl", "bl", "y");
+        pair("tr", "br", "y"); /* left and right sides */
+
+        const t = tension;
+        const S = (k, sign) => ({
+          x: R[k].x * t * sign.x,
+          y: R[k].y * t * sign.y,
+        });
+
+        const A0 = { x: R.tl.x, y: 0 }; /* start of top side  */
+        const A1 = { x: 1 - R.tr.x, y: 0 }; /* end of top side    */
+        const A2 = { x: 1, y: R.tr.y };
+        const A3 = { x: 1, y: 1 - R.br.y };
+        const A4 = { x: 1 - R.br.x, y: 1 };
+        const A5 = { x: R.bl.x, y: 1 };
+        const A6 = { x: 0, y: 1 - R.bl.y };
+        const A7 = { x: 0, y: R.tl.y };
+
+        return {
+          start: clone(A0),
+          segs: [
+            { type: "L", p: clone(A1) },
+            {
+              type: "C",
+              c1: { x: A1.x + R.tr.x * t, y: 0 },
+              c2: { x: 1, y: A2.y - R.tr.y * t },
+              p: clone(A2),
+            },
+            { type: "L", p: clone(A3) },
+            {
+              type: "C",
+              c1: { x: 1, y: A3.y + R.br.y * t },
+              c2: { x: A4.x + R.br.x * t, y: 1 },
+              p: clone(A4),
+            },
+            { type: "L", p: clone(A5) },
+            {
+              type: "C",
+              c1: { x: A5.x - R.bl.x * t, y: 1 },
+              c2: { x: 0, y: A6.y + R.bl.y * t },
+              p: clone(A6),
+            },
+            { type: "L", p: clone(A7) },
+            {
+              type: "C",
+              c1: { x: 0, y: A7.y - R.tl.y * t },
+              c2: { x: A0.x - R.tl.x * t, y: 0 },
+              p: clone(A0),
+            },
+          ],
+        };
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      /* organic blob: N points around an ellipse, randomised by seed/irregularity,
+   joined by a smooth closed Catmull-Rom -> Bezier curve */
+      function buildBlob(params) {
+        const count = Math.max(3, Math.round(params.count));
+        const rng = mulberry32(Math.round(params.seed) || 1);
+        const cx = 0.5,
+          cy = 0.5,
+          R = 0.46;
+        const pts = [];
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
+          const factor = 1 + (rng() - 0.5) * 2 * params.irregular;
+          pts.push({
+            x: cx + Math.cos(angle) * R * factor,
+            y: cy + Math.sin(angle) * R * factor,
+          });
+        }
+        const at = (i) => pts[(i + count) % count];
+        const k = params.smooth * 0.28;
+        const segs = [];
+        for (let i = 0; i < count; i++) {
+          const p0 = at(i - 1),
+            p1 = at(i),
+            p2 = at(i + 1),
+            p3 = at(i + 2);
+          const c1 = { x: p1.x + (p2.x - p0.x) * k, y: p1.y + (p2.y - p0.y) * k };
+          const c2 = { x: p2.x - (p3.x - p1.x) * k, y: p2.y - (p3.y - p1.y) * k };
+          segs.push({ type: "C", c1, c2, p: clone(p2) });
+        }
+        return { start: clone(pts[0]), segs };
+      }
+
+      function apply(shape, remember) {
+        start = clone(shape.start);
+        segs = shape.segs.map(cloneSeg);
+        if (remember) saved = { start: clone(start), segs: segs.map(cloneSeg) };
+        writeAll();
+        draw();
+      }
+
+      function snapshot() {
+        return {
+          mode,
+          W,
+          H,
+          originX,
+          originY,
+          radii: { ...radii },
+          tension,
+          blob: { ...blob },
+          start: clone(start),
+          segs: segs.map(cloneSeg),
+        };
+      }
+
+      /* ---------- undo / redo ---------- */
+      const History = {
+        stack: [],
+        index: -1,
+        limit: 50,
+        push(snap) {
+          this.stack = this.stack.slice(0, this.index + 1);
+          this.stack.push(snap);
+          if (this.stack.length > this.limit) this.stack.shift();
+          this.index = this.stack.length - 1;
+          syncHistoryButtons();
+        },
+        undo() {
+          if (this.index <= 0) return null;
+          this.index--;
+          syncHistoryButtons();
+          return this.stack[this.index];
+        },
+        redo() {
+          if (this.index >= this.stack.length - 1) return null;
+          this.index++;
+          syncHistoryButtons();
+          return this.stack[this.index];
+        },
+      };
+      function syncHistoryButtons() {
+        $("undoBtn").disabled = History.index <= 0;
+        $("redoBtn").disabled = History.index >= History.stack.length - 1;
+      }
+      function doUndo() {
+        const s = History.undo();
+        if (s) restoreSnapshot(s);
+      }
+      function doRedo() {
+        const s = History.redo();
+        if (s) restoreSnapshot(s);
+      }
+      function restoreSnapshot(s) {
+        stopPreview();
+        mode = s.mode;
+        W = s.W;
+        H = s.H;
+        originX = s.originX || 0;
+        originY = s.originY || 0;
+        radii = { ...s.radii };
+        tension = s.tension;
+        blob = { ...s.blob };
+        N = mode === "rect" ? 8 : blob.count;
+        syncModeButtons();
+        $("inW").value = W;
+        $("inH").value = H;
+        markOrientation();
+        applySize();
+        $("rad").value = Math.min(radii.tl, +$("rad").max);
+        $("ten").value = tension;
+        $("bCount").value = blob.count;
+        $("bIrregular").value = blob.irregular;
+        $("bSmooth").value = blob.smooth;
+        $("bSeed").value = blob.seed;
+        $("bCountOut").textContent = blob.count;
+        $("bIrregularOut").textContent = blob.irregular.toFixed(2);
+        $("bSmoothOut").textContent = blob.smooth.toFixed(2);
+        syncOuts();
+        buildRows();
+        buildCornerBoxes();
+        refreshCornerInputs();
+        start = clone(s.start);
+        segs = s.segs.map(cloneSeg);
+        writeAll();
+        draw();
+        updateLocks();
+      }
+
+      /* ---------- per-corner radius boxes ---------- */
+      function buildCornerBoxes() {
+        const box = $("cornerBoxes");
+        box.innerHTML = "";
+        radInputs = {};
+        for (const k of CORNER_KEYS) {
+          const cell = document.createElement("label");
+          cell.className = "cn";
+          const sw = document.createElement("span");
+          sw.className = "swatch";
+          sw.style.background = cornerColor(k);
+          const txt = document.createElement("span");
+          txt.textContent = CORNER_LABEL[k];
+          txt.style.flex = "0 0 84px";
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.min = "0";
+          inp.step = "1";
+          inp.value = radii[k];
+          inp.setAttribute("aria-label", CORNER_LABEL[k] + " radius");
+          inp.oninput = () => {
+            const raw = Math.max(0, +inp.value || 0);
+            radii[k] = radUnit === "px" ? raw : Math.round((raw / 100) * limPx());
+            regenShape(false);
+          };
+          inp.onchange = () => History.push(snapshot());
+          cell.append(sw, txt, inp);
+          box.append(cell);
+          radInputs[k] = inp;
+        }
+        syncSameMode();
+      }
+      function syncSameMode() {
+        const same = $("tSame").checked;
+        for (const k of CORNER_KEYS) radInputs[k].disabled = same;
+        $("rad").disabled = false;
+      }
+      function refreshCornerInputs() {
+        const lim = limPx();
+        for (const k of CORNER_KEYS) {
+          radInputs[k].value =
+            radUnit === "px" ? radii[k] : Math.round((radii[k] / lim) * 100);
+          radInputs[k].setAttribute(
+            "aria-label",
+            CORNER_LABEL[k] + " radius in " + (radUnit === "px" ? "pixels" : "percent"),
+          );
+        }
+      }
+      function syncUnitButtons() {
+        $("unitPx").classList.toggle("on", radUnit === "px");
+        $("unitPct").classList.toggle("on", radUnit === "pct");
+      }
+      $("unitPx").onclick = () => {
+        radUnit = "px";
+        syncUnitButtons();
+        refreshCornerInputs();
+        syncOuts();
+      };
+      $("unitPct").onclick = () => {
+        radUnit = "pct";
+        syncUnitButtons();
+        refreshCornerInputs();
+        syncOuts();
+      };
+
+      /* ---------- command rows ---------- */
+      function segWantCount(seg) {
+        return mode === "rect" ? (isCornerRect(seg) ? 6 : 2) : 6;
+      }
+      function rowLabel(i) {
+        if (mode === "rect") return RECT_NAMES[i];
+        return i === 0 ? "start point" : "point " + i;
+      }
+      function buildRows() {
+        active = -2;
+        selected = null;
+        rowsEl.innerHTML = "";
+        inputs = [];
+        rowEls = [];
+        for (let i = 0; i <= N; i++) {
+          const seg = i - 1;
+          const isEdge = i > 0 && mode === "rect" && !isCornerRect(seg);
+          const row = document.createElement("div");
+          row.className = "rw" + (isEdge ? " edge" : "");
+          const c = i === 0 ? "var(--ink)" : segColor(seg);
+
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.style.background = c;
+          badge.textContent = i === 0 ? "M" : i;
+
+          const cmd = document.createElement("span");
+          cmd.className = "cmd";
+          cmd.textContent =
+            i === 0 ? "" : mode === "rect" ? (isCornerRect(seg) ? "C" : "L") : "C";
+
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = rowLabel(i);
+
+          const input = document.createElement("input");
+          input.className = "num";
+          input.type = "text";
+          input.spellcheck = false;
+          input.style.borderLeftColor = c;
+          input.setAttribute("aria-label", rowLabel(i));
+          input.addEventListener("input", () => readRow(i));
+          input.addEventListener("focus", () => setActive(seg));
+          input.addEventListener("blur", () => {
+            setActive(-2);
+            if (!input.classList.contains("bad")) History.push(snapshot());
+          });
+
+          row.append(badge, cmd, tag, input);
+          row.addEventListener("mouseenter", () => setActive(seg));
+          row.addEventListener("mouseleave", () => setActive(-2));
+          rowsEl.append(row);
+          inputs.push(input);
+          rowEls.push(row);
+        }
+      }
+
+      function readRow(i) {
+        const n = nums(inputs[i].value);
+        const seg = i - 1;
+        const want = i === 0 ? 2 : segWantCount(seg);
+        const ok = n.length === want && n.every((v) => Number.isFinite(v));
+        inputs[i].classList.toggle("bad", !ok);
+        if (!ok) return;
+
+        if (i === 0) {
+          start = { x: n[0], y: n[1] };
+          if ($("tLink").checked) {
+            segs[N - 1].p = { x: n[0], y: n[1] };
+            writeRow(N);
+          }
+        } else {
+          const s = segs[seg];
+          if (s.type === "C") {
+            s.c1 = { x: n[0], y: n[1] };
+            s.c2 = { x: n[2], y: n[3] };
+            s.p = { x: n[4], y: n[5] };
+          } else {
+            s.p = { x: n[0], y: n[1] };
+          }
+          if (i === N && $("tLink").checked) {
+            start = clone(s.p);
+            writeRow(0);
+          }
+        }
+        draw();
+      }
+
+      function writeRow(i) {
+        if (i === 0) {
+          inputs[0].value = `${f(start.x)},${f(start.y)}`;
+          inputs[0].classList.remove("bad");
+          return;
+        }
+        const s = segs[i - 1];
+        inputs[i].value =
+          s.type === "C"
+            ? `${f(s.c1.x)},${f(s.c1.y)} ${f(s.c2.x)},${f(s.c2.y)} ${f(s.p.x)},${f(s.p.y)}`
+            : `${f(s.p.x)},${f(s.p.y)}`;
+        inputs[i].classList.remove("bad");
+      }
+      function writeAll() {
+        for (let i = 0; i <= N; i++) writeRow(i);
+      }
+
+      /* ---------- stage sizing ---------- */
+      function applySize() {
+        const m = Math.max(W, H) * 0.09;
+        stage.setAttribute(
+          "viewBox",
+          `${originX - m} ${originY - m} ${W + m * 2} ${H + m * 2}`,
+        );
+        for (const id of ["gridRect", "frame", "fillRect"]) {
+          $(id).setAttribute("x", originX);
+          $(id).setAttribute("y", originY);
+          $(id).setAttribute("width", W);
+          $(id).setAttribute("height", H);
+        }
+        const cw = W / 10,
+          ch = H / 10;
+        $("grid").setAttribute("x", originX);
+        $("grid").setAttribute("y", originY);
+        $("grid").setAttribute("width", cw);
+        $("grid").setAttribute("height", ch);
+        $("gridCell").setAttribute("d", `M ${cw} 0 H 0 V ${ch}`);
+        const lim = limPx();
+        $("rad").max = lim;
+        if (+$("rad").value > lim) $("rad").value = lim;
+        layoutPhoto();
+        syncOuts();
+        drawCropHandles();
+      }
+
+      /* ---------- drawing ---------- */
+      const sx = (x) => x * W + originX,
+        sy = (y) => y * H + originY;
+      const u = () => Math.max(W, H) / 1120;
+
+      /* ---------- crop-style box resize handles ---------- */
+      const CROP_HANDLES = [
+        { role: "nw", ax: 0, ay: 0, cursor: "nwse-resize" },
+        { role: "n", ax: 0.5, ay: 0, cursor: "ns-resize" },
+        { role: "ne", ax: 1, ay: 0, cursor: "nesw-resize" },
+        { role: "e", ax: 1, ay: 0.5, cursor: "ew-resize" },
+        { role: "se", ax: 1, ay: 1, cursor: "nwse-resize" },
+        { role: "s", ax: 0.5, ay: 1, cursor: "ns-resize" },
+        { role: "sw", ax: 0, ay: 1, cursor: "nesw-resize" },
+        { role: "w", ax: 0, ay: 0.5, cursor: "ew-resize" },
+      ];
+      function drawCropHandles() {
+        const k = u(),
+          r = 6 * k;
+        cropLayer.innerHTML = CROP_HANDLES.map((h) => {
+          const cx = originX + W * h.ax,
+            cy = originY + H * h.ay;
+          return `<rect x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" rx="${1.5 * k}"
+       fill="#fff" stroke="#8a6a1f" stroke-width="${1.5 * k}"
+       data-crop="${h.role}" style="cursor:${h.cursor}"/>`;
+        }).join("");
+      }
+
+      function segD(i) {
+        const from = i === 0 ? start : segs[i - 1].p;
+        const s = segs[i];
+        const head = `M ${sx(from.x)},${sy(from.y)} `;
+        return (
+          head +
+          (s.type === "C"
+            ? `C ${sx(s.c1.x)},${sy(s.c1.y)} ${sx(s.c2.x)},${sy(s.c2.y)} ${sx(s.p.x)},${sy(s.p.y)}`
+            : `L ${sx(s.p.x)},${sy(s.p.y)}`)
+        );
+      }
+
+      function pathDFromShape(shape) {
+        return (
+          `M ${sx(shape.start.x)},${sy(shape.start.y)} ` +
+          shape.segs
+            .map((s) =>
+              s.type === "C"
+                ? `C ${sx(s.c1.x)},${sy(s.c1.y)} ${sx(s.c2.x)},${sy(s.c2.y)} ${sx(s.p.x)},${sy(s.p.y)}`
+                : `L ${sx(s.p.x)},${sy(s.p.y)}`,
+            )
+            .join(" ") +
+          " Z"
+        );
+      }
+
+      function draw() {
+        clipPathEl.setAttribute("d", pathDFromShape({ start, segs }));
+
+        const k = u();
+        segLayer.innerHTML = segs
+          .map(
+            (s, i) =>
+              `<path d="${segD(i)}" stroke="${segColor(i)}" stroke-width="${(active === i ? 10 : 5) * k}"
+       opacity="${active >= 0 && active !== i ? 0.8 : 1}" data-seg="${i}" style="cursor:pointer"/>`,
+          )
+          .join("");
+
+        handleLayer.innerHTML = segs
+          .map((s, i) => {
+            const from = i === 0 ? start : segs[i - 1].p;
+            const c = segColor(i),
+              dim = active >= 0 && active !== i ? 0.25 : 1;
+            const dot = (pt, role, r, fill) => {
+              const isSel = selected && selected.i === i && selected.role === role;
+              return `<circle cx="${sx(pt.x)}" cy="${sy(pt.y)}" r="${r * k}" fill="${fill}" stroke="${isSel ? "#8a6a1f" : fill === "#fff" ? c : "#fff"}"
+         stroke-width="${(isSel ? 2.5 : 1) * k}" data-i="${i}" data-role="${role}" style="cursor:grab"/>`;
+            };
+            if (s.type === "L") {
+              return `<g opacity="${dim}">${dot(s.p, "p", 13, c)}</g>`;
+            }
+            const guide = (a, b) =>
+              `<line x1="${sx(a.x)}" y1="${sy(a.y)}" x2="${sx(b.x)}" y2="${sy(b.y)}" stroke="${c}"
+         stroke-width="${k}" stroke-dasharray="${6 * k} ${6 * k}"/>`;
+            return `<g opacity="${dim}">
+      ${guide(from, s.c1)}${guide(s.p, s.c2)}
+      ${dot(s.c1, "c1", 11, "#fff")}${dot(s.c2, "c2", 11, "#fff")}${dot(s.p, "p", 14, c)}
+    </g>`;
+          })
+          .join("");
+
+        rowEls.forEach((r, i) => r.classList.toggle("on", i - 1 === active));
+        writeOutput();
+      }
+
+      function setActive(i) {
+        active = i;
+        draw();
+      }
+
+      segLayer.addEventListener("mouseover", (e) => {
+        const i = e.target.dataset && e.target.dataset.seg;
+        if (i !== undefined) setActive(+i);
+      });
+      segLayer.addEventListener("mouseout", () => setActive(-2));
+
+      /* ---------- selection + keyboard nudge ---------- */
+      let nudgeTimer = null;
+      function scheduleNudgeCommit() {
+        clearTimeout(nudgeTimer);
+        nudgeTimer = setTimeout(() => History.push(snapshot()), 400);
+      }
+      window.addEventListener("keydown", (e) => {
+        const tag = document.activeElement && document.activeElement.tagName;
+        const typing = tag === "INPUT" || tag === "TEXTAREA";
+        const mod = e.ctrlKey || e.metaKey;
+        if (!typing && mod && !e.shiftKey && e.key.toLowerCase() === "z") {
+          e.preventDefault();
+          doUndo();
+          return;
+        }
+        if (
+          !typing &&
+          mod &&
+          (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))
+        ) {
+          e.preventDefault();
+          doRedo();
+          return;
+        }
+        if (typing) return;
+        if (e.key === "Escape") {
+          selected = null;
+          draw();
+          return;
+        }
+        if (!selected) return;
+        const arrows = {
+          ArrowUp: [0, -1],
+          ArrowDown: [0, 1],
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+        };
+        if (!(e.key in arrows)) return;
+        e.preventDefault();
+        const step = e.shiftKey ? 0.02 : 0.004;
+        const [dx, dy] = arrows[e.key];
+        const s = segs[selected.i];
+        const pt = selected.role === "p" ? s.p : selected.role === "c1" ? s.c1 : s.c2;
+        pt.x += dx * step;
+        pt.y += dy * step;
+        writeRow(selected.i + 1);
+        if (selected.role === "p" && selected.i === N - 1 && $("tLink").checked) {
+          start = clone(s.p);
+          writeRow(0);
+        }
+        draw();
+        scheduleNudgeCommit();
+      });
+
+      /* ---------- dragging ---------- */
+      let drag = null;
+      let cropDrag = null;
+      function toStagePt(e) {
+        const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+          stage.getScreenCTM().inverse(),
+        );
+        return { x: pt.x, y: pt.y };
+      }
+      function toUnit(e, raw) {
+        const pt = toStagePt(e);
+        let x = (pt.x - originX) / W,
+          y = (pt.y - originY) / H;
+        if (!raw && $("tSnap").checked) {
+          x = Math.round(x * 100) / 100;
+          y = Math.round(y * 100) / 100;
+        }
+        return { x, y };
+      }
+      handleLayer.addEventListener("pointerdown", (e) => {
+        const d = e.target.dataset;
+        if (!d || d.i === undefined) return;
+        drag = { i: +d.i, role: d.role };
+        selected = { i: drag.i, role: drag.role };
+        setActive(drag.i);
+        stage.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      stage.addEventListener("pointerdown", (e) => {
+        if (e.target.dataset.i === undefined) selected = null;
+      });
+      cropLayer.addEventListener("pointerdown", (e) => {
+        const role = e.target.dataset.crop;
+        if (!role) return;
+        cropDrag = { role, w0: W, h0: H, ox0: originX, oy0: originY };
+        stage.setPointerCapture(e.pointerId);
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      const MIN_BOX = 20;
+      stage.addEventListener("pointermove", (e) => {
+        if (cropDrag) {
+          const p = toStagePt(e);
+          const { w0, h0, ox0, oy0, role } = cropDrag;
+          let newW = w0,
+            newH = h0,
+            newOX = ox0,
+            newOY = oy0;
+          if (role.includes("e")) {
+            newW = Math.max(MIN_BOX, p.x - ox0);
+          } else if (role.includes("w")) {
+            const rightEdge = ox0 + w0;
+            newOX = Math.min(p.x, rightEdge - MIN_BOX);
+            newW = rightEdge - newOX;
+          }
+          if (role.includes("s")) {
+            newH = Math.max(MIN_BOX, p.y - oy0);
+          } else if (role.includes("n")) {
+            const bottomEdge = oy0 + h0;
+            newOY = Math.min(p.y, bottomEdge - MIN_BOX);
+            newH = bottomEdge - newOY;
+          }
+          W = Math.round(newW);
+          H = Math.round(newH);
+          originX = newOX;
+          originY = newOY;
+          $("inW").value = W;
+          $("inH").value = H;
+          markOrientation();
+          applySize();
+          if (mode === "rect") {
+            if ($("tSame").checked) setAllRadii(+$("rad").value);
+            else
+              for (const k of CORNER_KEYS)
+                radii[k] = Math.min(radii[k], +$("rad").max);
+            refreshCornerInputs();
+          }
+          regenShape(false);
+          return;
+        }
+        if (!drag) return;
+        if (drag.pan) {
+          const p = toUnit(e, true),
+            px = p.x * W,
+            py = p.y * H,
+            b = photoBox();
+          if (b.dw > W) crop.x = clamp01(crop.x + (px - drag.lx) / (W - b.dw));
+          if (b.dh > H) crop.y = clamp01(crop.y + (py - drag.ly) / (H - b.dh));
+          drag.lx = px;
+          drag.ly = py;
+          layoutPhoto();
+          return;
+        }
+        const pos = toUnit(e);
+        segs[drag.i][drag.role] = pos;
+        writeRow(drag.i + 1);
+        if (drag.role === "p" && drag.i === N - 1 && $("tLink").checked) {
+          start = clone(pos);
+          writeRow(0);
+        }
+        draw();
+      });
+      stage.addEventListener("pointerup", () => {
+        if (drag && !drag.pan) History.push(snapshot());
+        if (cropDrag) History.push(snapshot());
+        drag = null;
+        cropDrag = null;
+      });
+      stage.addEventListener("pointercancel", () => {
+        drag = null;
+        cropDrag = null;
+      });
+
+      /* ---------- output ---------- */
+      function pathData() {
+        return (
+          [`M ${f(start.x)},${f(start.y)}`]
+            .concat(
+              segs.map((s) =>
+                s.type === "C"
+                  ? `C ${f(s.c1.x)},${f(s.c1.y)} ${f(s.c2.x)},${f(s.c2.y)} ${f(s.p.x)},${f(s.p.y)}`
+                  : `L ${f(s.p.x)},${f(s.p.y)}`,
+              ),
+            )
+            .join("\n               ") + "\n               Z"
+        );
+      }
+      function svgBlock() {
+        return `<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <clipPath id="rectClip" clipPathUnits="objectBoundingBox">
+      <path d="${pathData()}"/>
+    </clipPath>
+  </defs>
+</svg>`;
+      }
+      function cssBlock() {
+        return `.rect-shape{
+  width: 100%;                       /* or whatever the parent gives it */
+  aspect-ratio: ${W} / ${H};
+  overflow: hidden;
+  clip-path: url(#rectClip);
+  -webkit-clip-path: url(#rectClip);
+}`;
+      }
+      function reactBlock() {
+        return `function RectShape({ children }) {
+  return (
+    <>
+      <svg width="0" height="0" aria-hidden focusable="false" style={{ position: "absolute" }}>
+        <defs>
+          <clipPath id="rectClip" clipPathUnits="objectBoundingBox">
+            <path d="${pathData().replace(/\n\s+/g, " ")}" />
+          </clipPath>
+        </defs>
+      </svg>
+      <div
+        style={{
+          width: "100%",
+          aspectRatio: "${W} / ${H}",
+          overflow: "hidden",
+          clipPath: "url(#rectClip)",
+          WebkitClipPath: "url(#rectClip)",
+        }}
+      >
+        {children}
+      </div>
+    </>
+  );
+}`;
+      }
+
+      /* ---------- animation ---------- */
+      function syncCurrentAnimState() {
+        if (!animateOn) return;
+        animStates[animEditing] = { start: clone(start), segs: segs.map(cloneSeg) };
+      }
+      function switchAnimEditing(next) {
+        if (animEditing === next) return;
+        syncCurrentAnimState();
+        animEditing = next;
+        const s = animStates[animEditing];
+        start = clone(s.start);
+        segs = s.segs.map(cloneSeg);
+        writeAll();
+        draw();
+        syncAnimButtons();
+        History.push(snapshot());
+      }
+      function syncAnimButtons() {
+        $("stateA").classList.toggle("on", animEditing === "A");
+        $("stateB").classList.toggle("on", animEditing === "B");
+      }
+      function updateLocks() {
+        const lock = animateOn;
+        $("modeRect").disabled = lock;
+        $("modeBlob").disabled = lock;
+        $("bCount").disabled = lock;
+        $("animLockMsg").style.display = lock ? "" : "none";
+      }
+      $("tAnimate").onchange = () => {
+        animateOn = $("tAnimate").checked;
+        $("animateBlock").style.display = animateOn ? "" : "none";
+        $("copyAnimCss").style.display = animateOn ? "" : "none";
+        $("copyAnimJs").style.display = animateOn ? "" : "none";
+        if (animateOn) {
+          animStates.A = { start: clone(start), segs: segs.map(cloneSeg) };
+          animStates.B = { start: clone(start), segs: segs.map(cloneSeg) };
+          animEditing = "A";
+          syncAnimButtons();
+        } else {
+          stopPreview();
+        }
+        updateLocks();
+        writeOutput();
+      };
+      $("stateA").onclick = () => switchAnimEditing("A");
+      $("stateB").onclick = () => switchAnimEditing("B");
+
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const lerpPt = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
+      function interpolate(A, B, t) {
+        return {
+          start: lerpPt(A.start, B.start, t),
+          segs: A.segs.map((s, i) => {
+            const s2 = B.segs[i];
+            return s.type === "C"
+              ? {
+                  type: "C",
+                  c1: lerpPt(s.c1, s2.c1, t),
+                  c2: lerpPt(s.c2, s2.c2, t),
+                  p: lerpPt(s.p, s2.p, t),
+                }
+              : { type: "L", p: lerpPt(s.p, s2.p, t) };
+          }),
+        };
+      }
+      function stopPreview() {
+        playing = false;
+        if (playRAF) cancelAnimationFrame(playRAF);
+        playRAF = null;
+        $("playPreview").textContent = "Play preview";
+        $("playPreview").classList.remove("on");
+        draw();
+      }
+      function startPreview() {
+        syncCurrentAnimState();
+        if (animStates.A.segs.length !== animStates.B.segs.length) {
+          statusEl.textContent = "States A and B need the same point count to preview";
+          setTimeout(() => (statusEl.textContent = ""), 2500);
+          return;
+        }
+        playing = true;
+        $("playPreview").textContent = "Stop preview";
+        $("playPreview").classList.add("on");
+        const t0 = performance.now(),
+          dur = 1600;
+        function frame(now) {
+          if (!playing) return;
+          const p = ((now - t0) % (dur * 2)) / dur;
+          const t = p <= 1 ? p : 2 - p;
+          const eased = (1 - Math.cos(t * Math.PI)) / 2;
+          clipPathEl.setAttribute(
+            "d",
+            pathDFromShape(interpolate(animStates.A, animStates.B, eased)),
+          );
+          playRAF = requestAnimationFrame(frame);
+        }
+        playRAF = requestAnimationFrame(frame);
+      }
+      $("playPreview").onclick = () => (playing ? stopPreview() : startPreview());
+
+      function animCssBlock() {
+        syncCurrentAnimState();
+        const dA = pathDFromShape(animStates.A),
+          dB = pathDFromShape(animStates.B);
+        return `/* Animating the clip-path's \`d\` directly works in current Chromium & Firefox;
+   older Safari needs the JS fallback below. Both states must have matching point counts. */
+@keyframes blobMorph {
+  from { d: path("${dA}"); }
+  to   { d: path("${dB}"); }
+}
+#rectClip path {
+  animation: blobMorph 1.6s ease-in-out infinite alternate;
+}`;
+      }
+      function animJsBlock() {
+        syncCurrentAnimState();
+        return `/* Cross-browser morph: lerp the two path states with requestAnimationFrame. */
+const stateA = ${JSON.stringify(animStates.A)};
+const stateB = ${JSON.stringify(animStates.B)};
+const pathEl = document.querySelector("#rectClip path");
+const W = ${W}, H = ${H};
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerpPt = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
+function pathD(shape) {
+  const sx = (x) => x * W, sy = (y) => y * H;
+  let d = "M " + sx(shape.start.x) + "," + sy(shape.start.y) + " ";
+  d += shape.segs
+    .map((s) =>
+      s.type === "C"
+        ? "C " + sx(s.c1.x) + "," + sy(s.c1.y) + " " + sx(s.c2.x) + "," + sy(s.c2.y) + " " + sx(s.p.x) + "," + sy(s.p.y)
+        : "L " + sx(s.p.x) + "," + sy(s.p.y),
+    )
+    .join(" ");
+  return d + " Z";
+}
+function frame(t) {
+  const eased = (1 - Math.cos(t * Math.PI)) / 2;
+  const interp = {
+    start: lerpPt(stateA.start, stateB.start, eased),
+    segs: stateA.segs.map((s, i) => {
+      const s2 = stateB.segs[i];
+      return s.type === "C"
+        ? { type: "C", c1: lerpPt(s.c1, s2.c1, eased), c2: lerpPt(s.c2, s2.c2, eased), p: lerpPt(s.p, s2.p, eased) }
+        : { type: "L", p: lerpPt(s.p, s2.p, eased) };
+    }),
+  };
+  pathEl.setAttribute("d", pathD(interp));
+}
+let t0 = null;
+function loop(now) {
+  if (!t0) t0 = now;
+  const dur = 1600;
+  const p = ((now - t0) % (dur * 2)) / dur;
+  frame(p <= 1 ? p : 2 - p);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);`;
+      }
+
+      function writeOutput() {
+        let out =
+          svgBlock() +
+          "\n\n<style>\n" +
+          cssBlock() +
+          '\n</style>\n\n<div class="rect-shape">…anything…</div>';
+        if (animateOn) {
+          out +=
+            "\n\n/* ---------------- Animation: state A → state B ---------------- */\n\n" +
+            animCssBlock() +
+            "\n\n/* --- cross-browser JS fallback --- */\n\n" +
+            animJsBlock();
+        }
+        output.value = out;
+      }
+
+      async function copy(text, label) {
+        try {
+          await navigator.clipboard.writeText(text);
+          statusEl.textContent = label + " copied";
+        } catch {
+          statusEl.textContent =
+            "Copy blocked — select the text and copy manually";
+        }
+        setTimeout(() => (statusEl.textContent = ""), 2500);
+      }
+      $("copyPath").onclick = () => copy(pathData(), "Path data");
+      $("copyAll").onclick = () => copy(svgBlock(), "clipPath block");
+      $("copyCss").onclick = () => copy(cssBlock(), "CSS rule");
+      $("copyReact").onclick = () => copy(reactBlock(), "React component");
+      $("copyAnimCss").onclick = () => copy(animCssBlock(), "Animation CSS");
+      $("copyAnimJs").onclick = () => copy(animJsBlock(), "Animation JS");
+
+      /* ---------- controls: shape mode + regen ---------- */
+      function syncOuts() {
+        const lim = limPx();
+        $("radOut").textContent =
+          radUnit === "px"
+            ? $("rad").value + " px"
+            : Math.round((+$("rad").value / lim) * 100) + " %";
+        $("tenOut").textContent = (+$("ten").value).toFixed(2);
+      }
+      function syncModeButtons() {
+        $("modeRect").classList.toggle("on", mode === "rect");
+        $("modeBlob").classList.toggle("on", mode === "blob");
+        $("rectBlock").style.display = mode === "rect" ? "" : "none";
+        $("blobBlock").style.display = mode === "blob" ? "" : "none";
+        $("regen").textContent = mode === "rect" ? "Generate rectangle" : "Generate blob";
+      }
+      function regenShape(push) {
+        const shape = mode === "rect" ? buildRect(radii, tension) : buildBlob(blob);
+        apply(shape, true);
+        if (push) History.push(snapshot());
+      }
+      function setMode(next) {
+        if (mode === next) return;
+        mode = next;
+        N = mode === "rect" ? 8 : blob.count;
+        syncModeButtons();
+        buildRows();
+        if (mode === "rect") {
+          buildCornerBoxes();
+          refreshCornerInputs();
+        }
+        regenShape(false);
+        History.push(snapshot());
+      }
+      $("modeRect").onclick = () => setMode("rect");
+      $("modeBlob").onclick = () => setMode("blob");
+
+      function setAllRadii(v) {
+        for (const k of CORNER_KEYS) radii[k] = v;
+      }
+
+      $("rad").oninput = () => {
+        syncOuts();
+        if ($("tSame").checked) setAllRadii(+$("rad").value);
+        else
+          radii.tl =
+            +$("rad")
+              .value; /* slider drives top-left when corners are independent */
+        regenShape(false);
+      };
+      $("rad").onchange = () => History.push(snapshot());
+      $("ten").oninput = () => {
+        tension = +$("ten").value;
+        syncOuts();
+        regenShape(false);
+      };
+      $("ten").onchange = () => History.push(snapshot());
+      $("tSame").onchange = () => {
+        syncSameMode();
+        if ($("tSame").checked) {
+          setAllRadii(+$("rad").value);
+          refreshCornerInputs();
+          regenShape(false);
+        }
+        History.push(snapshot());
+      };
+      $("regen").onclick = () => regenShape(true);
+      $("reset").onclick = () => {
+        if (saved) {
+          apply(saved, false);
+          History.push(snapshot());
+        }
+      };
+
+      $("bCount").oninput = () => {
+        blob.count = Math.min(16, Math.max(3, +$("bCount").value || 8));
+        N = blob.count;
+        $("bCountOut").textContent = blob.count;
+        buildRows();
+        regenShape(false);
+      };
+      $("bCount").onchange = () => History.push(snapshot());
+      $("bIrregular").oninput = () => {
+        blob.irregular = +$("bIrregular").value;
+        $("bIrregularOut").textContent = blob.irregular.toFixed(2);
+        regenShape(false);
+      };
+      $("bIrregular").onchange = () => History.push(snapshot());
+      $("bSmooth").oninput = () => {
+        blob.smooth = +$("bSmooth").value;
+        $("bSmoothOut").textContent = blob.smooth.toFixed(2);
+        regenShape(false);
+      };
+      $("bSmooth").onchange = () => History.push(snapshot());
+      $("bSeed").oninput = () => {
+        blob.seed = +$("bSeed").value || 1;
+        regenShape(false);
+      };
+      $("bSeed").onchange = () => History.push(snapshot());
+      $("bRandomize").onclick = () => {
+        blob.seed = Math.floor(Math.random() * 100000) + 1;
+        $("bSeed").value = blob.seed;
+        regenShape(false);
+        History.push(snapshot());
+      };
+
+      function markOrientation() {
+        $("orLand").classList.toggle("on", W > H);
+        $("orPort").classList.toggle("on", H > W);
+      }
+      function readSize() {
+        W = Math.max(1, Math.round(+$("inW").value || 1));
+        H = Math.max(1, Math.round(+$("inH").value || 1));
+        originX = 0;
+        originY = 0;
+        markOrientation();
+        applySize(); /* may clamp the radius slider to the new box */
+        if (mode === "rect") {
+          if ($("tSame").checked) setAllRadii(+$("rad").value);
+          else
+            for (const k of CORNER_KEYS)
+              radii[k] = Math.min(radii[k], +$("rad").max);
+          refreshCornerInputs();
+        }
+        regenShape(false);
+        History.push(snapshot());
+      }
+      /* Turns the box on its side without changing the numbers: the long side goes
+   across for horizontal, down for vertical. Corner radii are in pixels, so
+   the corners keep their size through the rotation. */
+      function setOrientation(orient) {
+        const long = Math.max(W, H),
+          short = Math.min(W, H);
+        $("inW").value = orient === "portrait" ? short : long;
+        $("inH").value = orient === "portrait" ? long : short;
+        readSize();
+      }
+      $("inW").onchange = readSize;
+      $("inH").onchange = readSize;
+      $("swap").onclick = () => {
+        const t = $("inW").value;
+        $("inW").value = $("inH").value;
+        $("inH").value = t;
+        readSize();
+      };
+      $("square").onclick = () => {
+        $("inH").value = $("inW").value;
+        readSize();
+      };
+      $("orLand").onclick = () => setOrientation("landscape");
+      $("orPort").onclick = () => setOrientation("portrait");
+
+      /* ---------- image: drop or pick, then crop by zoom + position ---------- */
+      let photoURL = null,
+        nat = { w: 0, h: 0 },
+        crop = { zoom: 1, x: 0.5, y: 0.5 };
+
+      /* Cover-fit the picture over the box, scaled up by zoom; crop.x/crop.y
+   slide it inside that overflow (0 = flush left/top, 1 = flush right/bottom). */
+      function photoBox() {
+        const scale = Math.max(W / nat.w, H / nat.h) * crop.zoom;
+        const dw = nat.w * scale,
+          dh = nat.h * scale;
+        return {
+          scale,
+          dw,
+          dh,
+          x: originX + (W - dw) * crop.x,
+          y: originY + (H - dh) * crop.y,
+        };
+      }
+      function layoutPhoto() {
+        if (!nat.w) return;
+        const b = photoBox(),
+          p = $("photo");
+        p.setAttribute("x", b.x);
+        p.setAttribute("y", b.y);
+        p.setAttribute("width", b.dw);
+        p.setAttribute("height", b.dh);
+        $("zoom").value = crop.zoom;
+        $("offX").value = crop.x;
+        $("offY").value = crop.y;
+        $("zoomOut").textContent = crop.zoom.toFixed(2) + "×";
+        $("offXOut").textContent = Math.round(crop.x * 100) + "%";
+        $("offYOut").textContent = Math.round(crop.y * 100) + "%";
+        /* the slice of the original picture that survives, in its own pixels */
+        const r = (n) => Math.round(n);
+        $("cropInfo").textContent =
+          `crop ${r(W / b.scale)}×${r(H / b.scale)} px ` +
+          `at ${r(-b.x / b.scale)},${r(-b.y / b.scale)} of ${nat.w}×${nat.h}`;
+      }
+      const clamp01 = (n) => Math.min(1, Math.max(0, n));
+
+      function loadImage(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const url = URL.createObjectURL(file);
+        probeImage(url, (probe) => {
+          if (photoURL) URL.revokeObjectURL(photoURL);
+          photoURL = url;
+          $("inW").value = nat.w;
+          $("inH").value = nat.h;
+          readSize(); /* re-fits box, grid, radius limit to the image */
+          statusEl.textContent = `${file.name} — ${nat.w}×${nat.h}`;
+        });
+      }
+      function probeImage(url, done) {
+        const probe = new Image();
+        probe.onload = () => {
+          nat = { w: probe.naturalWidth, h: probe.naturalHeight };
+          crop = { zoom: 1, x: 0.5, y: 0.5 };
+          $("photo").setAttribute("href", url);
+          done ? done(probe) : layoutPhoto();
+        };
+        probe.onerror = () => {
+          if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+          statusEl.textContent = "That file would not decode as an image";
+        };
+        probe.src = url;
+      }
+
+      for (const id of ["zoom", "offX", "offY"])
+        $(id).oninput = () => {
+          crop = {
+            zoom: +$("zoom").value,
+            x: +$("offX").value,
+            y: +$("offY").value,
+          };
+          layoutPhoto();
+        };
+      $("cropReset").onclick = () => {
+        crop = { zoom: 1, x: 0.5, y: 0.5 };
+        layoutPhoto();
+      };
+      $("fitBox").onclick = () => {
+        if (!nat.w) return;
+        $("inW").value = nat.w;
+        $("inH").value = nat.h;
+        readSize();
+      };
+
+      /* drag the picture itself to slide the crop */
+      $("fillLayer").addEventListener("pointerdown", (e) => {
+        if (!nat.w) return;
+        const p = toUnit(e, true);
+        drag = { pan: true, lx: p.x * W, ly: p.y * H };
+        stage.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      const dropZone = $("shapePanel");
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+        dropZone.classList.add("dropping");
+      });
+      dropZone.addEventListener("dragleave", (e) => {
+        if (!dropZone.contains(e.relatedTarget))
+          dropZone.classList.remove("dropping");
+      });
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("dropping");
+        loadImage(e.dataTransfer.files[0]);
+      });
+      $("pick").onchange = (e) => loadImage(e.target.files[0]);
+      /* stop a miss from making the browser navigate to the dropped file */
+      for (const t of ["dragover", "drop"])
+        window.addEventListener(t, (e) => e.preventDefault());
+
+      $("tHandles").onchange = (e) =>
+        (handleLayer.style.display = e.target.checked ? "" : "none");
+      $("tPhoto").onchange = (e) =>
+        ($("photo").style.display = e.target.checked ? "" : "none");
+      $("tGrid").onchange = (e) =>
+        ($("gridRect").style.display = e.target.checked ? "" : "none");
+      $("tCropBox").onchange = (e) =>
+        (cropLayer.style.display = e.target.checked ? "" : "none");
+
+      /* ---------- presets ---------- */
+      const BUILTIN_PRESETS = [
+        {
+          name: "Rounded card",
+          builtin: true,
+          mode: "rect",
+          W: 1200,
+          H: 800,
+          radii: { tl: 40, tr: 40, br: 40, bl: 40 },
+          tension: 0.55,
+          blob: { count: 8, irregular: 0.35, smooth: 0.55, seed: 1 },
+        },
+        {
+          name: "Pill",
+          builtin: true,
+          mode: "rect",
+          W: 1200,
+          H: 400,
+          radii: { tl: 200, tr: 200, br: 200, bl: 200 },
+          tension: 0.55,
+          blob: { count: 8, irregular: 0.35, smooth: 0.55, seed: 1 },
+        },
+        {
+          name: "Organic blob",
+          builtin: true,
+          mode: "blob",
+          W: 900,
+          H: 900,
+          radii: { tl: 72, tr: 72, br: 72, bl: 72 },
+          tension: 0.55,
+          blob: { count: 8, irregular: 0.35, smooth: 0.55, seed: 7 },
+        },
+        {
+          name: "Gentle wobble",
+          builtin: true,
+          mode: "blob",
+          W: 1000,
+          H: 1000,
+          radii: { tl: 72, tr: 72, br: 72, bl: 72 },
+          tension: 0.55,
+          blob: { count: 10, irregular: 0.12, smooth: 0.7, seed: 3 },
+        },
+      ];
+      function loadPresetList() {
+        try {
+          return JSON.parse(localStorage.getItem("blobbox.presets") || "[]");
+        } catch {
+          return [];
+        }
+      }
+      function savePresetList(list) {
+        try {
+          localStorage.setItem("blobbox.presets", JSON.stringify(list));
+        } catch {
+          /* storage unavailable (e.g. private browsing) — presets just won't persist */
+        }
+      }
+      function loadPreset(p) {
+        const shape = p.start
+          ? { start: p.start, segs: p.segs }
+          : p.mode === "rect"
+            ? buildRect(p.radii, p.tension)
+            : buildBlob(p.blob);
+        restoreSnapshot({
+          mode: p.mode,
+          W: p.W,
+          H: p.H,
+          radii: p.radii,
+          tension: p.tension,
+          blob: p.blob,
+          start: shape.start,
+          segs: shape.segs,
+        });
+        History.push(snapshot());
+      }
+      function renderPresetList() {
+        const box = $("presetList");
+        box.innerHTML = "";
+        const saved = loadPresetList();
+        const addRow = (p, idx) => {
+          const row = document.createElement("div");
+          row.className = "presetRow";
+          const name = document.createElement("span");
+          name.className = "pname";
+          name.textContent = p.name;
+          const tag = document.createElement("span");
+          tag.className = "ptag";
+          tag.textContent = p.builtin ? "built-in" : p.mode;
+          const load = document.createElement("button");
+          load.type = "button";
+          load.textContent = "Load";
+          load.onclick = () => loadPreset(p);
+          row.append(name, tag, load);
+          if (!p.builtin) {
+            const del = document.createElement("button");
+            del.type = "button";
+            del.textContent = "Delete";
+            del.onclick = () => {
+              const list = loadPresetList();
+              list.splice(idx, 1);
+              savePresetList(list);
+              renderPresetList();
+            };
+            row.append(del);
+          }
+          box.append(row);
+        };
+        BUILTIN_PRESETS.forEach((p) => addRow(p, -1));
+        saved.forEach((p, i) => addRow(p, i));
+      }
+      $("presetSave").onclick = () => {
+        const name = $("presetName").value.trim();
+        if (!name) {
+          $("presetMsg").textContent = "Give the preset a name first";
+          return;
+        }
+        const list = loadPresetList();
+        list.push({ name, ...snapshot() });
+        savePresetList(list);
+        $("presetName").value = "";
+        $("presetMsg").textContent = "";
+        renderPresetList();
+      };
+
+      $("undoBtn").onclick = doUndo;
+      $("redoBtn").onclick = doRedo;
+
+      /* ---------- init ---------- */
+      probeImage($("photo").getAttribute("href"));
+      buildRows();
+      buildCornerBoxes();
+      refreshCornerInputs();
+      syncUnitButtons();
+      renderPresetList();
+      markOrientation();
+      applySize();
+      setAllRadii(+$("rad").value);
+      tension = +$("ten").value;
+      regenShape(false);
+      History.push(snapshot());
+      updateLocks();
+    </script>
+  </body>
+</html>

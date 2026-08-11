@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e ' *)",
+      "Bash(ls -la \"/c/Users/HP/AppData/Local/Temp/claude/e--svg-blob/8c82a071-a964-4c09-92d2-e866304a6ef9/scratchpad\" 2>&1 | head -20)",
+      "Read(//c/Users/HP/AppData/Local/Temp/claude/e--svg-blob/8c82a071-a964-4c09-92d2-e866304a6ef9/**)",
+      "Bash(mkdir -p \"/c/Users/HP/AppData/Local/Temp/claude/e--svg-blob/8c82a071-a964-4c09-92d2-e866304a6ef9/scratchpad\" && ls -la \"/c/Users/HP/AppData/Local/Temp/claude/e--svg-blob/8c82a071-a964-4c09-92d2-e866304a6ef9/\")",
+      "Bash(node --check \"C:\\\\Users\\\\HP\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\e--svg-blob\\\\8c82a071-a964-4c09-92d2-e866304a6ef9\\\\scratchpad\\\\extracted-script.js\")"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\HP\\AppData\\Local\\Temp\\claude\\e--svg-blob\\8c82a071-a964-4c09-92d2-e866304a6ef9"
+    ]
+  }
+}
